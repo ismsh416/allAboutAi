@@ -1,0 +1,288 @@
+
+<h2 class="sr-only">AI Baseline Assessment Cheat Sheets</h2>
+<style>
+.cs-wrap { padding: 8px 0 24px; }
+.topic-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tn-btn { font-size: 12px; padding: 5px 12px; border-radius: 20px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); transition: all 0.15s; }
+.tn-btn.active { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; font-weight: 500; }
+@media (prefers-color-scheme: dark) { .tn-btn.active { background: #26215C; color: #CECBF6; border-color: #534AB7; } }
+.topic-panel { display: none; }
+.topic-panel.active { display: block; }
+.tp-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.tp-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; flex-shrink: 0; }
+.tp-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 3px; }
+.tp-sub { font-size: 13px; color: var(--color-text-secondary); margin: 0; }
+.section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-secondary); margin: 16px 0 8px; }
+.concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 4px; }
+.concept-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.concept-term { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 3px; }
+.concept-def { font-size: 12px; color: var(--color-text-secondary); margin: 0; line-height: 1.5; }
+.qa-block { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); overflow: hidden; margin-bottom: 8px; }
+.qa-q { padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--color-text-primary); cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: var(--color-background-secondary); }
+.qa-a { padding: 10px 14px; font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; display: none; border-top: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+.qa-a.open { display: block; }
+.analogy-box { border-left: 3px solid #7F77DD; padding: 10px 14px; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; background: var(--color-background-secondary); font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin-top: 4px; }
+.analogy-label { font-size: 11px; font-weight: 500; color: #7F77DD; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }
+</style>
+
+<div class="cs-wrap">
+<div class="topic-nav" id="nav"></div>
+<div id="panels"></div>
+</div>
+
+<script>
+const topics = [
+  {
+    num: 1,
+    title: "GenAI & Agentic AI",
+    sub: "Fundamentals of Generative AI & Agentic Systems",
+    color: { num_bg: "#EEEDFE", num_color: "#3C3489" },
+    concepts: [
+      { term: "LLM", def: "Large Language Model — trained on massive text to predict next tokens. GPT-4, Gemini, Claude are LLMs." },
+      { term: "Token", def: "Smallest unit of text an LLM processes. ~4 chars. 'Swiggy order' = 3 tokens." },
+      { term: "Embedding", def: "Numeric vector representing meaning. Similar concepts = nearby vectors." },
+      { term: "RAG", def: "Retrieval-Augmented Generation — fetch relevant docs, inject into prompt, LLM answers from them." },
+      { term: "Agent", def: "LLM + tools + loop. Perceives input, reasons, takes action, repeats until goal met." },
+      { term: "Tool/Function calling", def: "LLM can invoke external functions (search, DB, API) and use results." },
+      { term: "Multi-agent", def: "Multiple specialized agents collaborating. One orchestrator delegates to sub-agents." },
+      { term: "Context window", def: "Max tokens an LLM can see at once. GPT-4o=128k, Claude=200k." },
+      { term: "Hallucination", def: "LLM generates confident but factually wrong output. Major production risk." },
+      { term: "Fine-tuning", def: "Further training a pre-trained model on domain-specific data to specialize it." }
+    ],
+    qa: [
+      { q: "What is the difference between a chatbot and an AI agent?", a: "A chatbot follows fixed rules/flows and responds. An AI agent perceives its environment, reasons using an LLM, takes actions via tools, and loops until a goal is achieved. Agents are autonomous; chatbots are reactive." },
+      { q: "What is RAG and why is it used instead of fine-tuning?", a: "RAG fetches relevant documents at query time and injects them into the prompt, letting the LLM answer from fresh/private data. Fine-tuning bakes knowledge into weights — expensive, static, and risks hallucination on data not in training. RAG is cheaper, updatable, and traceable." },
+      { q: "What makes a system 'agentic'?", a: "Agentic systems have 4 properties: (1) they use an LLM for reasoning, (2) they have tools/actions they can take, (3) they operate in a loop until a goal is met, and (4) they can handle multi-step tasks with minimal human intervention." }
+    ],
+    analogy: "An LLM alone is like a Swiggy customer support rep who knows everything but can't take action. An Agent is the same rep who can also issue refunds, reschedule deliveries, and escalate — they have tools and authority to act, not just answer."
+  },
+  {
+    num: 2,
+    title: "Prompt Engineering",
+    sub: "Prompt Engineering & Agent Skills",
+    color: { num_bg: "#EEEDFE", num_color: "#3C3489" },
+    concepts: [
+      { term: "Zero-shot", def: "Ask the LLM without any examples. Relies on its training." },
+      { term: "Few-shot", def: "Provide 2-5 examples in the prompt to guide format/style." },
+      { term: "Chain-of-Thought", def: "Ask LLM to reason step-by-step before answering. Improves accuracy." },
+      { term: "System prompt", def: "Instructions set before the conversation. Defines persona, constraints, format." },
+      { term: "ReAct pattern", def: "Reasoning + Acting. LLM thinks, acts via tool, observes result, repeats." },
+      { term: "Prompt injection", def: "Malicious input that hijacks the LLM's instructions. Security threat." },
+      { term: "Structured output", def: "Force LLM to respond in JSON/XML using format instructions or JSON mode." },
+      { term: "Temperature", def: "Controls randomness. 0 = deterministic. 1 = creative. Use 0 for facts." },
+      { term: "Grounding", def: "Connecting LLM output to verified sources to reduce hallucination." },
+      { term: "Context engineering", def: "2026 term — the discipline of managing what goes into the context window for best results." }
+    ],
+    qa: [
+      { q: "What is Chain-of-Thought prompting and when should you use it?", a: "CoT asks the LLM to reason step by step before giving the final answer (add 'Let's think step by step'). Use it for multi-step reasoning, math, logic, or complex decisions. It significantly improves accuracy by forcing the model to not skip reasoning steps." },
+      { q: "What is prompt injection and how do you defend against it?", a: "Prompt injection is when a user (or retrieved document) inserts text that overrides the system prompt. Defense: input validation, sandboxing user input, using a separate LLM to check inputs for injection patterns, and never concatenating raw user input directly into system prompts." },
+      { q: "What is the ReAct prompting pattern?", a: "ReAct = Reason + Act. The LLM alternates between Thought (reasoning), Action (calling a tool), and Observation (reading the result), repeating until it has enough info to give a final answer. It's the foundation of most modern agent frameworks including LangChain and Spring AI." }
+    ],
+    analogy: "Prompt engineering is like writing a perfect Jira ticket. A vague ticket ('fix the bug') gets poor results. A good ticket has context (system prompt), examples (few-shot), step-by-step reasoning expected (CoT), and a clear output format (structured output). Same effort, 10x better result."
+  },
+  {
+    num: 3,
+    title: "AI Tools",
+    sub: "ChatGPT, Copilot, Claude — Comparison",
+    color: { num_bg: "#E1F5EE", num_color: "#085041" },
+    concepts: [
+      { term: "GPT-4o", def: "OpenAI's multimodal flagship. Text, image, audio. 128k context. Powers ChatGPT." },
+      { term: "Claude 3.5/4", def: "Anthropic's model. 200k context, excellent for long docs and analysis." },
+      { term: "Gemini 2.5 Pro", def: "Google's model. Deep GCP integration. Strong multimodal + code." },
+      { term: "GitHub Copilot", def: "AI coding assistant in IDEs. Powered by OpenAI. Codebase-aware." },
+      { term: "ChatGPT Enterprise", def: "No training on your data, SSO, admin controls, GPT-4o access." },
+      { term: "Thinking models", def: "o3, Claude 3.7 Sonnet — slower, but reason deeply before answering." },
+      { term: "Deep Research", def: "Agent mode that autonomously searches and synthesizes multi-source reports." },
+      { term: "MCP", def: "Model Context Protocol — open standard for LLMs to connect to external tools/data." },
+      { term: "Artifacts", def: "Claude feature — renders live apps, code, diagrams inline in chat." },
+      { term: "API vs chat", def: "API = integrate into your app with full control. Chat = consumer UI." }
+    ],
+    qa: [
+      { q: "What are the key differences between ChatGPT, Copilot, and Claude?", a: "ChatGPT (OpenAI): best general-purpose, huge plugin/tool ecosystem. GitHub Copilot: purpose-built for coding, IDE-integrated, codebase-aware. Claude (Anthropic): largest context window (200k), best for long document analysis, strong safety focus. All three have enterprise tiers with data privacy guarantees." },
+      { q: "What is Model Context Protocol (MCP)?", a: "MCP is an open standard (by Anthropic, now industry-wide) that lets LLMs connect to external tools, databases, and APIs in a standardized way. Think of it as USB-C for AI integrations — one standard connector for all tools. Your Spring Boot app can expose an MCP server." },
+      { q: "When would you use a 'thinking model' like o3 vs a regular model?", a: "Use thinking models for complex multi-step reasoning, math, code debugging, and strategic planning where accuracy matters more than speed. Use regular models for fast tasks: summarization, classification, simple Q&A, real-time chat." }
+    ],
+    analogy: "Choosing an AI tool is like choosing a Java framework. ChatGPT = Spring Boot (full-featured, huge ecosystem). Claude = Quarkus (fast, efficient, excellent for large workloads). Copilot = a specialized IntelliJ plugin — great at its specific job (coding), not a general framework."
+  },
+  {
+    num: 4,
+    title: "AI Productivity",
+    sub: "Email, Docs, Meetings, Reporting Tools",
+    color: { num_bg: "#E1F5EE", num_color: "#085041" },
+    concepts: [
+      { term: "Copilot for M365", def: "Microsoft AI in Word, Excel, Teams, Outlook. Summarizes, drafts, analyzes." },
+      { term: "Duet AI / Gemini", def: "Google's AI in Docs, Sheets, Meet, Gmail. Same concept as Copilot for M365." },
+      { term: "NotebookLM", def: "Google tool — upload docs, AI answers questions from them. Great for research." },
+      { term: "Otter.ai", def: "Meeting transcription + AI summary + action item extraction." },
+      { term: "Fireflies.ai", def: "Meeting recorder that integrates with CRMs. Auto-generates follow-up notes." },
+      { term: "Power BI Copilot", def: "Natural language to chart/report in Power BI. Ask 'show revenue by region'." },
+      { term: "AI email drafting", def: "Tools like Copilot in Outlook draft replies based on thread context." },
+      { term: "Prompt-to-slide", def: "Copilot in PowerPoint generates presentations from a text prompt." },
+      { term: "NL to SQL", def: "Natural language query → SQL. Used in reporting tools. E.g. 'top 10 customers this quarter'." },
+      { term: "Knowledge management AI", def: "Notion AI, Confluence AI — summarize wikis, suggest edits, search by meaning." }
+    ],
+    qa: [
+      { q: "What does Microsoft Copilot for M365 do in an enterprise context?", a: "It integrates into Word (draft/rewrite), Excel (analyze data, generate formulas), PowerPoint (generate slides from prompts), Teams (summarize meeting, list action items), and Outlook (draft replies, summarize threads). It uses your org's Microsoft Graph data — emails, calendar, documents — with enterprise security." },
+      { q: "How does AI change meeting productivity?", a: "Tools like Otter.ai and Fireflies transcribe meetings in real-time, then use LLMs to generate summaries, extract action items, identify decisions made, and create follow-up emails automatically. This eliminates manual note-taking and ensures nothing is missed." },
+      { q: "What is the risk of using AI productivity tools with company data?", a: "Main risks: data leakage (sending company data to external LLM providers), incorrect summaries acting as ground truth, and over-reliance reducing critical thinking. Mitigation: use enterprise-tier tools with data processing agreements, and treat AI output as a first draft, not a final record." }
+    ],
+    analogy: "AI productivity tools are like having a junior engineer shadowing every meeting and email. They take notes (Otter.ai), draft responses (Copilot in Outlook), summarize documents (NotebookLM), and generate reports (Power BI Copilot). You still review and approve — they just do the 80% grunt work."
+  },
+  {
+    num: 5,
+    title: "Guardrails & RAI",
+    sub: "Security, Privacy, Bias, Fairness Principles",
+    color: { num_bg: "#FAECE7", num_color: "#993C1D" },
+    concepts: [
+      { term: "RAI", def: "Responsible AI — framework of principles to ensure AI is safe, fair, and trustworthy." },
+      { term: "6 RAI pillars", def: "Fairness, Reliability, Privacy, Inclusiveness, Transparency, Accountability (Microsoft framework)." },
+      { term: "Bias", def: "Systematic unfairness in model outputs due to skewed training data or labels." },
+      { term: "Hallucination", def: "Model generates false info confidently. Mitigate with RAG + grounding." },
+      { term: "Prompt injection", def: "Malicious input overrides system instructions. Input guardrail must catch this." },
+      { term: "Data poisoning", def: "Attacker corrupts training data to manipulate model behavior." },
+      { term: "PII", def: "Personally Identifiable Information — must be detected and redacted before LLM sees it." },
+      { term: "EU AI Act", def: "EU law classifying AI by risk: Unacceptable / High / Limited / Minimal. High-risk needs audits." },
+      { term: "Input guardrail", def: "Validates user input before it reaches LLM — blocks injection, PII, toxic content." },
+      { term: "Output guardrail", def: "Validates LLM response before it reaches user — checks factuality, safety, compliance." }
+    ],
+    qa: [
+      { q: "What are the 6 pillars of Responsible AI (Microsoft framework)?", a: "1. Fairness — no discrimination. 2. Reliability & Safety — works as expected, fails safely. 3. Privacy & Security — protects user data. 4. Inclusiveness — works for all people. 5. Transparency — explainable decisions. 6. Accountability — humans remain responsible for AI decisions." },
+      { q: "What is the EU AI Act and why does it matter for enterprise AI?", a: "EU law effective 2024-2026 classifying AI systems by risk tier. Unacceptable (banned): social scoring. High-risk (regulated): hiring, credit, medical AI — requires documentation, audits, human oversight. Limited: chatbots — must disclose AI. Enterprises deploying AI in EU must classify and comply or face large fines." },
+      { q: "What is the difference between input and output guardrails?", a: "Input guardrails intercept user messages before the LLM processes them — catching prompt injection, PII, toxic language. Output guardrails intercept LLM responses before delivery — checking for hallucination, harmful content, policy violations, or leaked sensitive data. Both are needed for production AI." }
+    ],
+    analogy: "RAI is like your Spring Boot app's security + compliance layer. Input guardrails = Spring Security filters (block bad requests before they hit your service). Output guardrails = response interceptors (@ControllerAdvice). The 6 RAI pillars = your non-functional requirements checklist for every AI feature."
+  },
+  {
+    num: 6,
+    title: "AI in SDLC",
+    sub: "AI Integration Across Software Development Lifecycle",
+    color: { num_bg: "#FAECE7", num_color: "#993C1D" },
+    concepts: [
+      { term: "AI-assisted coding", def: "Copilot, Cursor, Gemini Code Assist — autocomplete, generate, explain code." },
+      { term: "AI code review", def: "Automated PR review using LLMs — flags bugs, security issues, style violations." },
+      { term: "AI test generation", def: "LLMs generate unit/integration tests from code. GitHub Copilot does this." },
+      { term: "MLOps", def: "DevOps for ML — automates training, versioning, deployment, monitoring of models." },
+      { term: "Model drift", def: "Model performance degrades over time as real-world data diverges from training data." },
+      { term: "Feature store", def: "Centralized repo of ML features for reuse across models. E.g. Feast, Vertex Feature Store." },
+      { term: "CI/CD for AI", def: "Pipelines that retrain, evaluate, and deploy models automatically when data/code changes." },
+      { term: "Experiment tracking", def: "Log model runs with params + metrics. Tools: MLflow, Vertex Experiments, W&B." },
+      { term: "Shadow deployment", def: "New model runs in parallel with production model — outputs compared before full cutover." },
+      { term: "A/B testing for models", def: "Split traffic between model versions to compare performance in production." }
+    ],
+    qa: [
+      { q: "How does AI change the requirements and design phase of SDLC?", a: "AI assists with: generating user stories from requirements docs, identifying gaps in specs, suggesting architecture patterns, and even producing initial system designs. Tools like GitHub Copilot Workspace can take a GitHub issue and propose code changes across a repo." },
+      { q: "What is model drift and how do you handle it?", a: "Model drift = performance degradation over time because real-world data distribution shifts from training data. Handle with: continuous monitoring of model metrics in production, automated retraining pipelines triggered by drift detection, and shadow deployments to validate new model before cutover." },
+      { q: "What is the difference between DevOps and MLOps?", a: "DevOps: code versioning, CI/CD, deployment. MLOps adds: data versioning (not just code), model experiment tracking, feature stores, model performance monitoring (not just uptime), and retraining pipelines. The artifact in DevOps is a binary; in MLOps it's a model + its training data + its evaluation metrics." }
+    ],
+    analogy: "MLOps is DevOps with extra dimensions. In DevOps you version code. In MLOps you version code + data + model + experiments. Your Spring Boot CI/CD pipeline deploys a JAR. The MLOps equivalent deploys a model, but also monitors whether it still performs well next month when the data changes — something a JAR never needs."
+  },
+  {
+    num: 7,
+    title: "Model Evaluation",
+    sub: "Metrics, Testing Frameworks, RAGAS",
+    color: { num_bg: "#E6F1FB", num_color: "#0C447C" },
+    concepts: [
+      { term: "Precision", def: "Of all positive predictions, how many were correct? TP/(TP+FP). High = fewer false alarms." },
+      { term: "Recall", def: "Of all actual positives, how many did we catch? TP/(TP+FN). High = fewer misses." },
+      { term: "F1 Score", def: "Harmonic mean of Precision and Recall. Use when both matter equally." },
+      { term: "BLEU", def: "Measures overlap between generated text and reference text. Used for translation." },
+      { term: "RAGAS", def: "RAG Assessment Suite — 4 metrics to evaluate RAG pipeline quality end-to-end." },
+      { term: "Faithfulness", def: "RAGAS: does the answer only use facts from retrieved context? Catches hallucination." },
+      { term: "Answer Relevancy", def: "RAGAS: is the answer relevant to the question asked?" },
+      { term: "Context Precision", def: "RAGAS: what fraction of retrieved chunks were actually useful?" },
+      { term: "Context Recall", def: "RAGAS: did retrieval fetch all the relevant chunks needed?" },
+      { term: "LLM-as-judge", def: "Use a separate LLM to evaluate quality of another LLM's output. Scalable eval." }
+    ],
+    qa: [
+      { q: "What are the 4 RAGAS metrics and what does each measure?", a: "1. Faithfulness — answer sticks to retrieved context (no hallucination). 2. Answer Relevancy — answer actually addresses the question. 3. Context Precision — retrieved chunks that were useful / all retrieved chunks. 4. Context Recall — relevant chunks retrieved / all relevant chunks that exist. Together they cover the full RAG pipeline: retrieval quality + generation quality." },
+      { q: "When would you use Precision vs Recall as your primary metric?", a: "Use Precision when false positives are costly — e.g. spam filter (don't block real emails). Use Recall when false negatives are costly — e.g. cancer detection (don't miss a positive). For most NLP tasks, use F1 to balance both. Your Weka log classifier likely optimizes F1." },
+      { q: "What is LLM-as-judge evaluation?", a: "Instead of human annotators rating LLM outputs, you use a stronger/separate LLM (like GPT-4) to score outputs against criteria. Scalable and cheap, but inherits the judge model's biases. Best used for: tone, helpfulness, factuality, format compliance. Used in RAGAS and DeepEval frameworks." }
+    ],
+    analogy: "RAGAS for your RAG pipeline is like JUnit + code coverage for your Spring Boot app. Faithfulness = unit test (does the function do what it says?). Context Recall = branch coverage (did we hit all the relevant paths?). Context Precision = no dead code in your retrieved chunks. Answer Relevancy = integration test (does the whole thing do what the user needs?)."
+  },
+  {
+    num: 8,
+    title: "Cloud AI & Enterprise",
+    sub: "Cloud Platforms, MLOps, Enterprise Use Cases",
+    color: { num_bg: "#E6F1FB", num_color: "#0C447C" },
+    concepts: [
+      { term: "Vertex AI", def: "GCP's unified ML platform. Model Garden, Gemini API, Matching Engine, Pipelines." },
+      { term: "Azure OpenAI", def: "GPT-4, DALL-E on Azure infrastructure. Enterprise SLAs, private deployment." },
+      { term: "AWS Bedrock", def: "Managed LLM service on AWS. Claude, Llama, Mistral — multi-model marketplace." },
+      { term: "Matching Engine", def: "Vertex AI's managed vector search. Your RAG retrieval layer at scale." },
+      { term: "Model Garden", def: "Vertex AI's catalog of foundation models — Google + open-source, ready to deploy." },
+      { term: "Azure AI Foundry", def: "Microsoft's unified AI development platform (2025). Replaces Azure ML Studio." },
+      { term: "Enterprise RAG", def: "RAG on private/internal documents. Needs security, access control, audit trail." },
+      { term: "Document intelligence", def: "Extract structured data from PDFs/invoices/contracts. Azure Form Recognizer." },
+      { term: "AI gateway", def: "Proxy between apps and LLM APIs. Handles routing, rate limiting, guardrails, logging." },
+      { term: "FinOps for AI", def: "Managing LLM API costs — token budgets, model selection, caching, batching." }
+    ],
+    qa: [
+      { q: "Compare GCP Vertex AI, AWS Bedrock, and Azure OpenAI for enterprise use.", a: "Vertex AI (GCP): best for Google model ecosystem (Gemini), tight BigQuery/GCS integration, Matching Engine for vector search. AWS Bedrock: multi-model marketplace (Claude, Llama, Mistral), good for AWS-native orgs. Azure OpenAI: only option for GPT-4/DALL-E on enterprise SLAs, deep M365/Teams integration. Choice depends on your existing cloud vendor." },
+      { q: "What is an AI gateway and why do enterprises need one?", a: "An AI gateway sits between your apps and LLM APIs, providing: centralized authentication, rate limiting, cost tracking (token usage), request/response logging for compliance, guardrail enforcement, and model routing (send cheap requests to cheaper models). Examples: Azure API Management with AI policies, Kong AI Gateway, Portkey." },
+      { q: "What are the top 3 enterprise AI use cases in 2025?", a: "1. Enterprise search / internal Q&A — RAG over company docs, wikis, tickets. 2. AI coding assistants — Copilot/Cursor integrated into developer workflows, measurable productivity gains. 3. Document intelligence — automated extraction from invoices, contracts, reports replacing manual data entry. All three have clear ROI and are production-proven." }
+    ],
+    analogy: "Cloud AI platforms are like managed Kubernetes for your models. Just as you don't run raw VMs anymore — you use GKE/EKS — you don't host raw models. Vertex AI = GKE (GCP native, deepest integration). Bedrock = EKS equivalent (multi-vendor, AWS native). Azure OpenAI = AKS with Microsoft's enterprise SLA baked in."
+  }
+];
+
+const nav = document.getElementById('nav');
+const panels = document.getElementById('panels');
+
+topics.forEach((t, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'tn-btn' + (i === 0 ? ' active' : '');
+  btn.textContent = t.num + '. ' + t.title;
+  btn.onclick = () => {
+    document.querySelectorAll('.tn-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.topic-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + i).classList.add('active');
+  };
+  nav.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'topic-panel' + (i === 0 ? ' active' : '');
+  panel.id = 'panel-' + i;
+
+  let conceptsHTML = t.concepts.map(c => `
+    <div class="concept-card">
+      <p class="concept-term">${c.term}</p>
+      <p class="concept-def">${c.def}</p>
+    </div>`).join('');
+
+  let qaHTML = t.qa.map((qa, qi) => `
+    <div class="qa-block">
+      <div class="qa-q" onclick="toggleQA(this)">
+        <span>${qa.q}</span>
+        <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:14px; flex-shrink:0; margin-left:8px;"></i>
+      </div>
+      <div class="qa-a">${qa.a}</div>
+    </div>`).join('');
+
+  panel.innerHTML = `
+    <div class="tp-header">
+      <div class="tp-num" style="background:${t.color.num_bg}; color:${t.color.num_color};">${t.num}</div>
+      <div>
+        <p class="tp-title">${t.title}</p>
+        <p class="tp-sub">${t.sub}</p>
+      </div>
+    </div>
+    <div class="section-label">Key concepts & definitions</div>
+    <div class="concept-grid">${conceptsHTML}</div>
+    <div class="section-label">Likely assessment questions — tap to reveal answer</div>
+    ${qaHTML}
+    <div class="section-label">Java / enterprise analogy</div>
+    <div class="analogy-box">
+      <div class="analogy-label">Remember it as</div>
+      ${t.analogy}
+    </div>`;
+
+  panels.appendChild(panel);
+});
+
+function toggleQA(el) {
+  const ans = el.nextElementSibling;
+  ans.classList.toggle('open');
+}
+</script>
